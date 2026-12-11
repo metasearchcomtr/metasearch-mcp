@@ -15,11 +15,11 @@ Canonical metadata for MCP registries, directories and curated lists.
 
 ## Short description
 
-Hotel and travel feed validation, normalization, readiness checks and platform requirement comparison for AI agents.
+Hotel feed validation, normalization, Travel AI (GEO/AEO) readiness audits and travel docs lookup.
 
 ## Long description
 
-metasearch MCP lets MCP-compatible AI clients detect structured hotel-feed formats, normalize common field aliases, validate feeds against supported target rule packs, compare platform requirements and readiness, and generate deterministic remediation guidance. Google Hotel Center, Wego and trivago use published-contract validation; Meta and Criteo are explicitly labeled readiness checks.
+metasearch MCP lets MCP-compatible AI clients detect structured hotel-feed formats, normalize common field aliases, validate feeds against supported target rule packs, compare platform requirements and readiness, generate deterministic remediation guidance, audit travel/hotel websites across 25 AI Search (GEO/AEO) readiness signals, and search bilingual travel-distribution guides and glossary definitions. Google Hotel Center, Wego, trivago and Meta Hotel Catalog use published-contract validation; Criteo is explicitly labeled a readiness pre-check.
 
 ## Categories
 
@@ -32,7 +32,7 @@ Prefer the closest available categories in this order:
 
 ## Keywords
 
-`hotel`, `travel`, `metasearch`, `feed-validation`, `data-quality`, `google-hotel-center`, `wego`, `trivago`, `mcp`, `developer-tools`
+`hotel`, `travel`, `metasearch`, `feed-validation`, `data-quality`, `geo`, `aeo`, `llms-txt`, `google-hotel-center`, `wego`, `trivago`, `mcp`, `developer-tools`
 
 ## Privacy statement
 

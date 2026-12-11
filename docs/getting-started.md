@@ -8,10 +8,14 @@ Endpoint:
 https://metasearch.com.tr/mcp
 ```
 
-Recommended first prompt:
+Recommended first prompts:
 
 ```text
-List the metasearch feed-validation tools you can use, then explain which validator is appropriate for a Google Hotel Center Hotel List CSV.
+List the metasearch MCP tools you can use, then explain which validator is appropriate for a Google Hotel Center Hotel List CSV.
+```
+
+```text
+Run audit_travel_ai_readiness on https://example-hotel.com and summarize the highest-impact AI crawler, Travel JSON-LD and llms.txt fixes.
 ```
 
 For concrete client configuration, see [client-setup.md](client-setup.md).

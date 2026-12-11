@@ -17,3 +17,15 @@ Compare this feed for Google Hotel Center, Wego and trivago. Show fields that ca
 ```text
 Detect the feed format, normalize the records to the canonical hotel model, then validate them for Wego.
 ```
+
+## Audit AI search (GEO/AEO) readiness
+
+```text
+Run audit_travel_ai_readiness on https://example-hotel.com and summarize the blocking AI crawler, Travel JSON-LD and llms.txt fixes we should prioritize first.
+```
+
+## Research integration docs & glossary
+
+```text
+Search metasearch.com.tr docs for "trivago FastConnect" and fetch the full integration guide.
+```
