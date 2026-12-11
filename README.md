@@ -3,6 +3,8 @@
 [![Validate MCP metadata](https://github.com/metasearchcomtr/metasearch-mcp/actions/workflows/validate.yml/badge.svg)](https://github.com/metasearchcomtr/metasearch-mcp/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+[![MetaSearch MCP MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/tr.com.metasearch/metasearch-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/tr.com.metasearch/metasearch-mcp)
+
 Remote Model Context Protocol (MCP) server for **hotel and travel feed validation, normalization, platform requirement comparison, 25-signal Travel AI Search (GEO/AEO) readiness audits, and travel-distribution docs/glossary lookup**.
 
 Operated by [metasearch.com.tr](https://metasearch.com.tr) and published under the domain-owned MCP Registry identity:
