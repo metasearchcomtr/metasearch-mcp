@@ -70,19 +70,8 @@ jobs:
           set -euo pipefail
           test -n "$MCP_PRIVATE_KEY"
           echo "::add-mask::${MCP_PRIVATE_KEY}"
-          HELP_TEXT="$(./mcp-publisher login dns --help 2>&1 || true)"
-          if printf '%s' "$HELP_TEXT" | grep -q -- '--private-key-file'; then
-            KEY_FILE="$(mktemp)"
-            trap 'rm -f "$KEY_FILE"' EXIT
-            chmod 600 "$KEY_FILE"
-            printf '%s' "$MCP_PRIVATE_KEY" > "$KEY_FILE"
-            ./mcp-publisher login dns --domain metasearch.com.tr --private-key-file "$KEY_FILE"
-          elif printf '%s' "$HELP_TEXT" | grep -q 'MCP_PRIVATE_KEY'; then
-            ./mcp-publisher login dns --domain metasearch.com.tr
-          else
-            echo "::error::mcp-publisher does not support --private-key-file or MCP_PRIVATE_KEY env auth; refusing to pass key on CLI argv."
-            exit 1
-          fi
+          # mcp-publisher v1.8+ reads MCP_PRIVATE_KEY directly from the environment (no CLI argv, no temp file).
+          ./mcp-publisher login dns --domain metasearch.com.tr
 
       - name: Publish to official MCP Registry
         run: ./mcp-publisher publish server.json
