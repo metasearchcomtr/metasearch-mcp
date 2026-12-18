@@ -8,20 +8,51 @@ on:
 permissions:
   contents: read
 
+env:
+  MCP_PUBLISHER_VERSION: v1.8.33
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-      - name: Install mcp-publisher
+      - name: Install pinned mcp-publisher with checksum verification
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+          ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+          ASSET="mcp-publisher_${OS}_${ARCH}.tar.gz"
+          CHECKSUMS="registry_${MCP_PUBLISHER_VERSION#v}_checksums.txt"
+          BASE="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL "${BASE}/${ASSET}" -o "${ASSET}"
+          if curl -fsSL "${BASE}/${CHECKSUMS}" -o "${CHECKSUMS}"; then
+            grep " ${ASSET}$" "${CHECKSUMS}" | sha256sum -c -
+          else
+            echo "::error::${CHECKSUMS} missing for ${MCP_PUBLISHER_VERSION}; refusing unverified binary."
+            exit 1
+          fi
+          tar xzf "${ASSET}" mcp-publisher
           chmod +x ./mcp-publisher
 
       - name: Validate server.json
         run: ./mcp-publisher validate server.json
 
-      - name: Validate canonical identity
-        run: node -e "const fs=require('fs'); const x=JSON.parse(fs.readFileSync('server.json','utf8')); if(x.name!=='tr.com.metasearch/metasearch-mcp') process.exit(1); if(!x.remotes?.some(r=>r.url==='https://metasearch.com.tr/mcp')) process.exit(1);"
+      - name: Validate canonical identity, Claude plugin, Glama & skill files
+        run: |
+          node -e "
+            const fs = require('fs');
+            const server = JSON.parse(fs.readFileSync('server.json', 'utf8'));
+            if (server.name !== 'tr.com.metasearch/metasearch-mcp') process.exit(1);
+            if (!server.description || server.description.length > 100) process.exit(1);
+            if (!server.remotes?.some(r => r.url === 'https://metasearch.com.tr/mcp')) process.exit(1);
+            const glama = JSON.parse(fs.readFileSync('glama.json', 'utf8'));
+            if (!Array.isArray(glama.maintainers) || !glama.maintainers.length) process.exit(1);
+            const plugin = JSON.parse(fs.readFileSync('.claude-plugin/plugin.json', 'utf8'));
+            const mkt = JSON.parse(fs.readFileSync('.claude-plugin/marketplace.json', 'utf8'));
+            const mcpJson = JSON.parse(fs.readFileSync('.mcp.json', 'utf8'));
+            if (plugin.version !== server.version || mkt.metadata.version !== server.version) process.exit(1);
+            if (mcpJson.mcpServers?.metasearch?.url !== 'https://metasearch.com.tr/mcp') process.exit(1);
+            const skill = fs.readFileSync('skills/travel-ai-geo-audit/SKILL.md', 'utf8');
+            if (!skill.includes('name: travel-ai-geo-audit')) process.exit(1);
+          "

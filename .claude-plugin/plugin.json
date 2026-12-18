@@ -1,0 +1,26 @@
+{
+  "name": "metasearch-mcp",
+  "version": "1.5.0",
+  "description": "Hotel feed validation, Travel AI (GEO/AEO) audits, MCP Apps UI cards, skills and travel docs.",
+  "author": {
+    "name": "metasearch.com.tr",
+    "url": "https://metasearch.com.tr"
+  },
+  "homepage": "https://metasearch.com.tr/en/mcp",
+  "repository": "https://github.com/metasearchcomtr/metasearch-mcp",
+  "license": "MIT",
+  "keywords": [
+    "travel",
+    "metasearch",
+    "hotel-feeds",
+    "google-hotel-center",
+    "trivago",
+    "wego",
+    "ai-readiness",
+    "geo",
+    "aeo",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills"
+}

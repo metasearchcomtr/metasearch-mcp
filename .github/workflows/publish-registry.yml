@@ -2,25 +2,66 @@ name: Publish MCP Registry
 
 on:
   workflow_dispatch:
+    inputs:
+      mcp_publisher_version:
+        description: "Pinned mcp-publisher release tag (e.g. v1.8.33)"
+        required: false
+        default: "v1.8.33"
 
 permissions:
   contents: read
 
+env:
+  MCP_PUBLISHER_VERSION: ${{ inputs.mcp_publisher_version || 'v1.8.33' }}
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-      - name: Install mcp-publisher
+      - name: Install pinned mcp-publisher with checksum verification
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+          ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+          ASSET="mcp-publisher_${OS}_${ARCH}.tar.gz"
+          CHECKSUMS="registry_${MCP_PUBLISHER_VERSION#v}_checksums.txt"
+          BASE="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL "${BASE}/${ASSET}" -o "${ASSET}"
+          if curl -fsSL "${BASE}/${CHECKSUMS}" -o "${CHECKSUMS}"; then
+            grep " ${ASSET}$" "${CHECKSUMS}" | sha256sum -c -
+          else
+            echo "::error::${CHECKSUMS} missing for ${MCP_PUBLISHER_VERSION}; refusing unverified binary."
+            exit 1
+          fi
+          tar xzf "${ASSET}" mcp-publisher
           chmod +x ./mcp-publisher
 
       - name: Validate server metadata
         run: ./mcp-publisher validate server.json
+
+      - name: Verify live MCP endpoint matches server.json before publishing
+        run: |
+          set -euo pipefail
+          EXPECTED_VERSION="$(node -p "require('./server.json').version")"
+          ENDPOINT="$(node -p "require('./server.json').remotes[0].url")"
+          INIT_JSON="$(curl -fsSL "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"registry-publish-guard","version":"1.0.0"}}}')"
+          LIVE_VERSION="$(printf '%s' "$INIT_JSON" | node -e 'const fs=require("fs");const s=fs.readFileSync(0,"utf8");const m=s.match(/\{[\s\S]*\}/);const d=JSON.parse(m?m[0]:s);console.log(d.result?.serverInfo?.version||"");')"
+          echo "Expected version: ${EXPECTED_VERSION}, Live version: ${LIVE_VERSION}"
+          test "$LIVE_VERSION" = "$EXPECTED_VERSION"
+          TOOLS_JSON="$(curl -fsSL "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}')"
+          TOOL_COUNT="$(printf '%s' "$TOOLS_JSON" | node -e 'const fs=require("fs");const s=fs.readFileSync(0,"utf8");const m=s.match(/\{[\s\S]*\}/);const d=JSON.parse(m?m[0]:s);console.log((d.result?.tools||[]).length);')"
+          echo "Live tool count: ${TOOL_COUNT}"
+          test "$TOOL_COUNT" -ge 21
 
       - name: Authenticate domain namespace
         env:
@@ -28,7 +69,20 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$MCP_PRIVATE_KEY"
-          ./mcp-publisher login dns --domain metasearch.com.tr --private-key "$MCP_PRIVATE_KEY"
+          echo "::add-mask::${MCP_PRIVATE_KEY}"
+          HELP_TEXT="$(./mcp-publisher login dns --help 2>&1 || true)"
+          if printf '%s' "$HELP_TEXT" | grep -q -- '--private-key-file'; then
+            KEY_FILE="$(mktemp)"
+            trap 'rm -f "$KEY_FILE"' EXIT
+            chmod 600 "$KEY_FILE"
+            printf '%s' "$MCP_PRIVATE_KEY" > "$KEY_FILE"
+            ./mcp-publisher login dns --domain metasearch.com.tr --private-key-file "$KEY_FILE"
+          elif printf '%s' "$HELP_TEXT" | grep -q 'MCP_PRIVATE_KEY'; then
+            ./mcp-publisher login dns --domain metasearch.com.tr
+          else
+            echo "::error::mcp-publisher does not support --private-key-file or MCP_PRIVATE_KEY env auth; refusing to pass key on CLI argv."
+            exit 1
+          fi
 
       - name: Publish to official MCP Registry
         run: ./mcp-publisher publish server.json

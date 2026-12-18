@@ -1,0 +1,22 @@
+{
+  "name": "metasearch-marketplace",
+  "owner": {
+    "name": "metasearch.com.tr",
+    "url": "https://metasearch.com.tr"
+  },
+  "metadata": {
+    "description": "metasearch.com.tr Claude plugin marketplace for travel distribution, hotel feed validation and Travel AI (GEO/AEO) readiness tools.",
+    "version": "1.5.0"
+  },
+  "plugins": [
+    {
+      "name": "metasearch-mcp",
+      "source": "./",
+      "description": "Hotel feed validation, Travel AI (GEO/AEO) audits, MCP Apps UI cards, skills and travel docs.",
+      "version": "1.5.0",
+      "category": "developer-tools",
+      "homepage": "https://metasearch.com.tr/en/mcp",
+      "repository": "https://github.com/metasearchcomtr/metasearch-mcp"
+    }
+  ]
+}
