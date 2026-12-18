@@ -9,7 +9,7 @@ Do not send API keys, passwords, payment data, secrets, access tokens, or unrela
 - **Operational telemetry:** Hosted tool-call telemetry records only allowlisted MCP tool names and explicit validation targets (`google_hotel_center`, `wego`, `trivago`, `meta_catalog`, `criteo`, `hotel_master_data`). It does not intentionally log feed payloads, scanned HTML bodies, or arbitrary tool arguments.
 - **IP-based rate limiting:** Client IP addresses (`cf-connecting-ip`) are processed transiently at the Cloudflare edge by rate-limiting bindings (`MCP_RATE_LIMITER` and `MCP_LIVE_SCAN_RATE_LIMITER`) to enforce per-minute abuse limits.
 - **Cloudflare Workers Logs:** Cloudflare Workers observability logs request metadata and structured telemetry events under Cloudflare's default Workers Logs retention window (up to 7 days on standard observability settings) for reliability and abuse diagnostics.
-- **Site privacy policy:** For full details on `metasearch.com.tr` data handling, see [https://metasearch.com.tr/en/privacy](https://metasearch.com.tr/en/privacy).
+- **Site privacy policy & terms:** For full details on `metasearch.com.tr` data handling and usage rules, see [Privacy Policy](https://metasearch.com.tr/en/privacy) and [Terms of Service](https://metasearch.com.tr/en/terms).
 
 ## Limits and SSRF safeguards
 

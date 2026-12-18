@@ -142,7 +142,7 @@ See [examples/prompts.md](examples/prompts.md).
 
 The validation workflow is designed not to persist submitted feed payloads. Operational telemetry records tool name and explicit target only; it does not intentionally record feed contents.
 
-Do not send credentials or secrets as feed content. See [docs/privacy-and-security.md](docs/privacy-and-security.md) and [SECURITY.md](SECURITY.md).
+Do not send credentials or secrets as feed content. See [docs/privacy-and-security.md](docs/privacy-and-security.md), [Privacy Policy](https://metasearch.com.tr/en/privacy), [Terms of Service](https://metasearch.com.tr/en/terms) and [SECURITY.md](SECURITY.md).
 
 ## Registry and discovery
 
